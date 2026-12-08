@@ -1,6 +1,6 @@
 """Live ingestion assets — OpenSky positions and NOAA weather.
 
-``opensky_positions`` (every 30 s): polls OpenSky's ``/states/all``,
+``opensky_positions`` (every 300 s): polls OpenSky's ``/states/all``,
 filters the icao24 denylist, region-tags via the watched-airport list,
 writes an atomic Parquet snapshot per cycle, and UPSERTs to
 ``app.current_positions``. ``aircraft_type`` enriches from
@@ -263,8 +263,8 @@ def _upsert_current_positions(
     description="Polls OpenSky for current positions in the US bounding box.",
     metadata={
         "source": "OpenSky Network /states/all",
-        "cadence": "30s",
-        "credit_cost_per_call": 1,
+        "cadence": "300s",
+        "credit_cost_per_call": 4,
     },
 )
 def opensky_positions(

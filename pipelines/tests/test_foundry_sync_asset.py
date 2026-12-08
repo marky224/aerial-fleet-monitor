@@ -107,7 +107,7 @@ def test_positions_sync_surfaces_landings_and_open_flight_state(
 ) -> None:
     """The landing counts surface as metadata, and the open-flight map is
     persisted (as a JSON string, like detector_state) so the next tick can
-    stamp the right leg at landing across the 120s ticks + restarts."""
+    stamp the right leg at landing across the 300 s ticks + restarts."""
 
     async def _ok(**_kw: object) -> SyncResult:
         return SyncResult(
@@ -228,7 +228,7 @@ def test_reconcile_empty_live_skip_surfaces_in_metadata(
 def test_aircraft_reconcile_overlap_guard_skips_when_sibling_run_in_progress(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """At a 2-min cadence a tick must not stack on a still-draining sibling
+    """At a 5-min cadence a tick must not stack on a still-draining sibling
     (the per-run delete cap means the one-time drain spans several runs)."""
 
     async def _must_not_run() -> ReconcileResult:

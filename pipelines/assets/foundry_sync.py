@@ -1,7 +1,7 @@
 """Foundry sync assets — push local /v1 state into the Foundry Ontology.
 
-``foundry_positions_sync`` (every 30 s, via a sensor — Dagster schedules
-are minute-resolution): reads ``/v1/positions/live`` and upserts the
+``foundry_positions_sync`` (every 300 s, via a sensor on the OpenSky poll
+interval): reads ``/v1/positions/live`` and upserts the
 ``Aircraft`` Ontology object. ``foundry_sites_sync`` (every 5 min): full
 refresh of the ``Site`` object from ``/v1/sites`` + per-site SLA.
 ``foundry_aircraft_reconcile`` (hourly, Fix C): the positions sync is
@@ -51,7 +51,7 @@ open flight_id, needed to stamp the right leg at landing) — are persisted to
 this asset's materialization metadata (same mechanism as the cursor, each a
 JSON string) and a fresh ``FlightLifecycleDetector`` is seeded from them each
 run. FlightDetail enrichment runs out-of-band in ``foundry_flight_enrichment``
-(the per-icao24 ``/v1/flights`` fanout — out of scope for the 30s tick).
+(the per-icao24 ``/v1/flights`` fanout — out of scope for the 300 s tick).
 """
 
 import asyncio
@@ -132,7 +132,7 @@ def _prior_open_flight_state(context: AssetExecutionContext) -> dict[str, str] |
     """Read the previous run's open-flight map (icao24 → open flight_id) from
     this asset's latest materialization metadata. Mirrors
     ``_prior_detector_state`` exactly — same JSON-string round-trip — so the
-    landing detector can stamp the correct leg across the 120s ticks (and
+    landing detector can stamp the correct leg across the 300 s ticks (and
     across process restarts). Any miss returns None (no open flights tracked).
     """
     try:
@@ -187,7 +187,7 @@ def _result_metadata(result: SyncResult) -> dict[str, MetadataValue]:
 @asset(
     group_name="foundry_sync",
     description="Upserts the Aircraft Ontology object from /v1/positions/live.",
-    metadata={"target": "Foundry Ontology: Aircraft", "cadence": "30s"},
+    metadata={"target": "Foundry Ontology: Aircraft", "cadence": "300s"},
 )
 def foundry_positions_sync(context: AssetExecutionContext) -> MaterializeResult:
     since = _prior_cursor(context)
@@ -230,14 +230,14 @@ def _reconcile_metadata(result: ReconcileResult) -> dict[str, MetadataValue]:
     description=(
         "Evicts Aircraft Ontology objects outside the live East/West set "
         "(Fix C — the upsert-only positions sync never deletes). Runs every "
-        "~2 min so the tenant stays continuously equal to the in-scope live "
+        "5 min so the tenant stays equal to the in-scope live "
         "feed; deletes are capped per run so the one-time pre-scope drain "
         "spreads over a few ticks."
     ),
-    metadata={"target": "Foundry Ontology: Aircraft", "cadence": "every 2 min"},
+    metadata={"target": "Foundry Ontology: Aircraft", "cadence": "every 5 min"},
 )
 def foundry_aircraft_reconcile(context: AssetExecutionContext) -> MaterializeResult:
-    # Overlap guard: at a 2-min cadence a slow run must never stack on its
+    # Overlap guard: at a 5-min cadence a slow run must never stack on its
     # predecessor (the per-run delete cap means the one-time drain spans a few
     # runs). If another run of this job is in progress, skip this tick
     # (coalesced no-op, surfaced via the same ``skip_reason`` contract as a

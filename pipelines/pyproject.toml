@@ -1,8 +1,8 @@
 # Aerial Fleet Monitor — pipelines package (Dagster)
 #
-# Phase 00 scope: an empty `Definitions()` object that lets the Dagster
-# webserver/daemon/user-code containers start cleanly. Real assets land
-# in Phase 01 (ingestion) and Phase 05 (case detector).
+# The Dagster code location: ingestion, case detection, the Salesforce and
+# Foundry syncs, flight archival and the daily brief
+# (`pipelines/definitions.py`).
 
 [build-system]
 requires = ["setuptools>=77", "wheel"]

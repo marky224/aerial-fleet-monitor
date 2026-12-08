@@ -2,8 +2,8 @@
 
 ## The enriched positions frame
 
-Rules receive ``positions``: a pandas DataFrame of the last hour of
-lakehouse position snapshots (multiple rows per icao24, one per ~30s
+Rules receive ``positions``: a pandas DataFrame of the last 30 minutes of
+lakehouse position snapshots (multiple rows per icao24, one per ~300 s
 poll), enriched by the detector with flight-plan + nearest-site columns
 so rules stay pure (no I/O, no airport-reference lookups of their own).
 

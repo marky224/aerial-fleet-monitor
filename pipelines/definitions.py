@@ -6,10 +6,11 @@ and discovered by the webserver/daemon via `workspace.yaml`.
 Assets, schedules, sensors, and resources are added phase by phase:
 
   Phase 01 — Reference data + OpenSky + NOAA ingestion assets, schedules,
-             and an OpenSky sensor (Dagster schedules are minute-resolution
-             so the spec's 30s OpenSky cadence is a sensor, not a schedule).
+             and an OpenSky sensor (Dagster schedules are minute-resolution,
+             so the spec's 30 s OpenSky cadence needed a sensor; it now fires
+             every 300 s, see the comment above `opensky_positions_sensor`).
   Phase 05 — Case detector asset and rule-engine resources.
-  Phase 07 — Daily brief asset.
+  Phase 11 — Daily brief assets.
 
 Schedules and the sensor default to RUNNING so the stack ticks
 immediately on startup — matches the local-first MVP "flip the switch
