@@ -20,8 +20,7 @@ from app.models.positions import Position
 class FlightStatusEvent(BaseModel):
     """A discrete event in a flight's lifecycle timeline.
 
-    Phase 02 returns an empty timeline — events are populated in Phase 05
-    when the case-detector pipeline begins emitting them.
+    The API returns an empty timeline in v1: nothing computes these events.
     """
 
     stage: FlightStage = Field(description="Lifecycle stage of the event.")
@@ -62,7 +61,7 @@ class FlightDetail(BaseModel):
         description="Estimated minutes to destination if computable; null otherwise."
     )
     status_timeline: list[FlightStatusEvent] = Field(
-        description="Lifecycle events for this flight. Empty until Phase 05 populates it."
+        description="Lifecycle events for this flight. Always empty in v1; not computed."
     )
     open_case_ids: list[str] = Field(
         description="AFM case IDs currently open against this flight. Empty until Phase 05."

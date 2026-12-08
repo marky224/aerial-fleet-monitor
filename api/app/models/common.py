@@ -5,10 +5,10 @@ or query params. Per-router models (Position, FlightDetail, SiteDetail,
 ...) live next to their router in `positions.py` / `flights.py` /
 `sites.py` — they import their Literals from here.
 
-Pagination helpers are deliberately absent: no Phase 02 endpoint uses
-cursor pagination (every list response is bounded — `count` + `items`
-only, no `next_cursor`). Cursor pagination lands when `/v1/cases` does
-(Phase 04+).
+Pagination helpers are deliberately absent: no endpoint uses cursor
+pagination (every list response is bounded — `count` + `items` only).
+The `next_cursor` on the Foundry sync's case read is an `updated_at`
+watermark (`models/cases.py`), not a page cursor.
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ WeatherImpact = Literal["low", "medium", "high"]
 class Scope(BaseModel):
     """Caller's authorization context.
 
-    Built by the auth layer (real in Phase 04, stubbed in Phase 02). Every
+    Built by the auth stub (`dependencies.get_scope`; no login is built in v1). Every
     `QueryService` method takes a `Scope` and refuses to return rows outside
     it (raising `ScopeViolation` → 403).
 

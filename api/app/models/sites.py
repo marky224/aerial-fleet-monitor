@@ -100,38 +100,41 @@ class SparklinePoint(BaseModel):
 
     day: date = Field(description="Calendar day this point represents (UTC).")
     on_time_pct: float | None = Field(
-        description="On-time percentage for that day (0-100). Null until Phase 05."
+        description="On-time percentage for that day (0-100). Always null in v1; not computed."
     )
     avg_delay_min: float | None = Field(
-        description="Average delay in minutes for that day. Null until Phase 05."
+        description="Average delay in minutes for that day. Always null in v1; not computed."
     )
 
 
 class SiteSla(BaseModel):
     """Response for GET /v1/sites/{icao}/sla.
 
-    All SLA metric fields return null/0 in Phase 02 — the SLA pipeline
-    lands in Phase 05. The endpoint shape is locked now so the dashboard
-    can render the scorecard with placeholders.
+    The counts are always 0 and the on-time and delay fields always null
+    in v1: nothing computes them. `weather_impact` and `flight_category`
+    come from the site's current weather. The shape stays so the dashboard
+    renders the scorecard with a no-data fallback.
     """
 
     icao: str = Field(description="4-char ICAO identifier.")
     period: SlaPeriod = Field(description="Aggregation window (echoed from the query param).")
-    inbound_count: int = Field(description="Inbound arrivals in `period`. Always 0 until Phase 05.")
+    inbound_count: int = Field(
+        description="Inbound arrivals in `period`. Always 0 in v1; not computed."
+    )
     outbound_count: int = Field(
-        description="Outbound departures in `period`. Always 0 until Phase 05."
+        description="Outbound departures in `period`. Always 0 in v1; not computed."
     )
     on_time_arrival_pct: float | None = Field(
-        description="Arrival on-time percentage (0-100). Null until Phase 05."
+        description="Arrival on-time percentage (0-100). Always null in v1; not computed."
     )
     on_time_departure_pct: float | None = Field(
-        description="Departure on-time percentage (0-100). Null until Phase 05."
+        description="Departure on-time percentage (0-100). Always null in v1; not computed."
     )
     avg_arrival_delay_min: float | None = Field(
-        description="Average arrival delay in minutes. Null until Phase 05."
+        description="Average arrival delay in minutes. Always null in v1; not computed."
     )
     avg_departure_delay_min: float | None = Field(
-        description="Average departure delay in minutes. Null until Phase 05."
+        description="Average departure delay in minutes. Always null in v1; not computed."
     )
     weather_impact: WeatherImpact = Field(
         description=(

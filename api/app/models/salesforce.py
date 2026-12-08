@@ -6,9 +6,10 @@ translated to Salesforce TitleCase and snake_case fields are mapped to
 `AFM_*__c` API names (SALESFORCE.md §10.1) — these models never carry SF
 field names so the translation stays centralized.
 
-Interactive OAuth token/userinfo models are deliberately absent: the
-user-facing login flow is the Half-B re-plan (no React frontend under
-the Foundry-as-dashboard pivot) — see docs/build/04_salesforce_setup.md.
+Interactive OAuth token/userinfo models are deliberately absent: no
+user-facing login flow was built: phase 04's second half closed unbuilt
+(no React frontend under the Foundry-as-dashboard pivot) — see
+docs/build/04_salesforce_setup.md.
 """
 
 from __future__ import annotations
@@ -49,7 +50,11 @@ class CaseCreateInput(BaseModel):
         description="Structured rule output. JSON-encoded → AFM_Detection_Facts__c.",
     )
     severity_justification: str | None = Field(
-        default=None, description="Agent rationale. → AFM_Severity_Justification__c."
+        default=None,
+        description=(
+            "Severity rationale, written in Salesforce by AFM_TriageNarrative through the "
+            "Models API. → AFM_Severity_Justification__c."
+        ),
     )
     runbook_refs: list[str] = Field(
         default_factory=list, description="Runbook ids. Comma-joined → AFM_Runbook_Refs__c."

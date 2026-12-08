@@ -5,9 +5,9 @@ are created once in app.main's lifespan and stashed on app.state. The
 getters here read them off app.state per-request. Cheap composites
 (QueryService, Scope) are constructed fresh per request.
 
-Real OAuth-derived auth lands in Phase 04. For Phase 02, get_scope
-returns a hardcoded internal-ops Scope populated with the live
-watched-airports list — matches the /v1/auth/me stub.
+No login is built in v1, so get_scope returns a hardcoded internal-ops
+Scope populated with the live watched-airports list — matches the
+/v1/auth/me stub.
 """
 
 from __future__ import annotations
@@ -64,10 +64,9 @@ def get_salesforce_service(request: Request) -> SalesforceService:
 def get_scope(
     watched_airports: Annotated[WatchedAirportsProvider, Depends(get_watched_airports)],
 ) -> Scope:
-    """Phase 02 auth stub: hardcoded internal-ops scope.
+    """Auth stub: hardcoded internal-ops scope.
 
-    Phase 04 replaces this getter with JWT-derived scope from the
-    afm_session cookie. Until then every caller gets full read access;
+    No login is built in v1, so every caller gets full read access;
     sites_in_scope is populated from the live watched-airports list so
     the /v1/auth/me response always reflects current ref.airports state.
     """

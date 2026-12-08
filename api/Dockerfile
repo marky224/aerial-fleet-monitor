@@ -16,8 +16,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
-# Build-time system deps. psycopg/duckdb/etc. are added in later phases —
-# Phase 00 only needs the basics to build the wheel set.
+# Build-time system deps: only build-essential, which is enough to build
+# the wheel set.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         build-essential \

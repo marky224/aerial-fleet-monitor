@@ -480,7 +480,7 @@ class QueryService:
         )
 
     def get_site_sla(self, scope: Scope, icao: str, period: SlaPeriod) -> SiteSla:
-        """SLA scorecard shape. All metric fields are null/0 until Phase 05."""
+        """SLA scorecard shape. The metric fields are not computed in v1 (0 or null)."""
         icao_upper = icao.upper()
         if not scope.includes_site(icao_upper):
             raise ScopeViolation(f"User scope cannot access site '{icao_upper}'")

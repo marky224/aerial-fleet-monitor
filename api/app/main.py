@@ -1,6 +1,7 @@
 """FastAPI application entrypoint.
 
-Phase 02: wires up the four data routers, the auth stub, the request-ID
+Wires up the five data routers (positions, flights, sites, cases,
+briefs), the auth stub, the dev-only admin router, the request-ID
 middleware, the global exception handlers (AFMException, Pydantic
 validation, generic HTTPException), and the lifespan that owns the
 Postgres pool + DuckDB lakehouse + WatchedAirportsProvider.

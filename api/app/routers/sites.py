@@ -2,7 +2,7 @@
 
 GET /v1/sites                       — list watched sites.
 GET /v1/sites/{icao}                — single-site detail + current weather.
-GET /v1/sites/{icao}/sla            — SLA scorecard (Phase 05 populates metrics).
+GET /v1/sites/{icao}/sla            — SLA scorecard (metrics not computed in v1).
 GET /v1/sites/{icao}/inbound        — live arrivals within 60 minutes.
 GET /v1/sites/{icao}/outbound       — live departures within 60 minutes.
 """
@@ -68,7 +68,7 @@ def get_site_sla(
         Query(description="SLA aggregation window."),
     ] = "last_24h",
 ) -> SiteSla:
-    """SLA scorecard for a site. Metric fields are null/0 until Phase 05."""
+    """SLA scorecard for a site. The metric fields are not computed in v1 (0 or null)."""
     return query_service.get_site_sla(scope=scope, icao=icao, period=period)
 
 

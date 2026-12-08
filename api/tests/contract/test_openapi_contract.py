@@ -7,9 +7,10 @@ what the API actually returns at runtime.
 
 Scope is deliberately GET reads only. The POST endpoints (admin SF-write
 smoke, the two case-sync paths, the trail batch) mutate the database or
-the live Salesforce org, and ``/v1/positions/stream`` is Server-Sent
-Events; none are safe to fuzz against the running stack, so they are
-excluded (``include(method="GET")`` plus the stream ``exclude`` below).
+the live Salesforce org, and ``/v1/positions/stream`` is a reserved stub
+that always answers 501. None of them belong in a fuzz run against the
+running stack, so they are excluded (``include(method="GET")`` plus the
+stream ``exclude`` below).
 
 The schema is built offline from ``app.openapi()`` — no running server and
 no database are touched at import — so collection stays safe under
@@ -42,7 +43,7 @@ try:
     schema = (
         schemathesis.from_dict(app.openapi(), base_url=BASE_URL)
         .include(method="GET")
-        .exclude(path="/v1/positions/stream")  # SSE — never completes
+        .exclude(path="/v1/positions/stream")  # reserved stub — always 501
     )
 except Exception as exc:  # defensive: a schema-build failure must never break the unit run
     pytest.skip(f"contract schema unavailable: {exc}", allow_module_level=True)

@@ -17,11 +17,10 @@ This module is the single place region values are translated to
 Salesforce TitleCase and snake_case inputs are mapped to `AFM_*__c` API
 names (SALESFORCE.md §10.1). Nothing else performs that translation.
 
-Interactive user OAuth (authorization-code, userinfo, JWT-cookie scope)
-is the Half-B re-plan and intentionally not implemented here. The one
-read method that survives into Half-A, `get_user_custom_perms`, is
-provided + unit-tested but is not yet wired into request scope (the
-Phase-02 auth stub still owns `get_scope`).
+Interactive user OAuth is not built (phase 04's second half closed
+unbuilt). The one read method from that design, `get_user_custom_perms`,
+is provided and unit-tested but not wired into request scope; the auth
+stub owns `get_scope`.
 """
 
 from __future__ import annotations
