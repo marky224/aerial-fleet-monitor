@@ -32,8 +32,10 @@ class FlightDetail(BaseModel):
 
     Read path: app.current_positions (telemetry) joined with
     ref.aircraft_registry (type/registration). `origin_icao` and
-    `destination_icao` are reserved for a future flight-plan asset
-    and are always null in v1.
+    `destination_icao` come from app.current_positions, which the OpenSky
+    ingest leaves null, so they are always null in v1
+    (flight_plan_enrichment writes app.flight_plans, which this endpoint
+    does not read).
     """
 
     icao24: str = Field(description="Lowercase 24-bit ICAO transponder address.")
@@ -44,14 +46,10 @@ class FlightDetail(BaseModel):
         description="ICAO operator code (e.g. 'UAL'); often derived from callsign prefix."
     )
     origin_icao: str | None = Field(
-        description=(
-            "Departure airport ICAO. Reserved for a future flight-plan asset " "— null in v1."
-        )
+        description="Departure airport ICAO from app.current_positions; always null in v1."
     )
     destination_icao: str | None = Field(
-        description=(
-            "Arrival airport ICAO. Reserved for a future flight-plan asset " "— null in v1."
-        )
+        description="Arrival airport ICAO from app.current_positions; always null in v1."
     )
     customer_region: CustomerRegion = Field(
         description="Region attribution if currently inside a customer zone."

@@ -161,17 +161,20 @@ class FlightSummary(BaseModel):
     icao24: str = Field(description="Lowercase 24-bit ICAO transponder address.")
     callsign: str | None = Field(description="Mode S callsign.")
     origin_icao: str | None = Field(
-        description="Departure airport ICAO. Null in v1 (no flight-plan asset)."
+        description=(
+            "Departure airport ICAO from app.current_positions; always null in v1 "
+            "(the OpenSky ingest leaves it null)."
+        )
     )
     destination_icao: str | None = Field(
-        description="Arrival airport ICAO. Null in v1 (no flight-plan asset)."
+        description=(
+            "Arrival airport ICAO from app.current_positions; always null in v1 "
+            "(the OpenSky ingest leaves it null)."
+        )
     )
     eta_minutes: int | None = Field(description="Estimated minutes to destination. Null in v1.")
     status: FlightStatus = Field(
-        description=(
-            "Flight lifecycle status. Always 'unknown' in v1 until the "
-            "case-detector pipeline lands."
-        )
+        description="Flight lifecycle status. Always 'unknown' in v1: nothing computes it."
     )
     aircraft_type: str | None = Field(description="ICAO type code (e.g. 'B738') from the registry.")
 

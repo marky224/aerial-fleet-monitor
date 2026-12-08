@@ -62,8 +62,8 @@ _CHECK_PAST_RETENTION = "no_completed_flight_past_retention"
 
 # Archive completed flights whose landing is older than this grace window. This
 # is a CORRECTNESS floor, not arbitrary: the A2 landing stamp can momentarily
-# mark a go-around `landed`, and the next hourly enrichment self-heals it — but
-# only while the flight is still in Foundry. 2 h (>= 2 enrichment cycles)
+# mark a go-around `landed`, and the next 5-min enrichment self-heals it — but
+# only while the flight is still in Foundry. 2 h (24 five-minute enrichment cycles)
 # guarantees the self-heal can fire before archive+delete removes the flight.
 # Tunable module constant; flag for review before changing.
 _ARCHIVE_GRACE = timedelta(hours=2)

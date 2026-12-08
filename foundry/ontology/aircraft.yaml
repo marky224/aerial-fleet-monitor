@@ -109,8 +109,8 @@ properties:
     description: Bucket derived from last_seen_at — fresh <60s, stale <5min, lost otherwise.
 
 links:
-  # Outbound links FROM Aircraft. Inbound links (Operator —operates→ Aircraft)
-  # are declared on the source object type's YAML when written.
+  # Outbound links FROM Aircraft. There is no inbound Operator —operates→ Aircraft
+  # link: the Ontology has no Operator object type.
   - apiName: aircraft_flights
     target: Flight
     cardinality: one-to-many

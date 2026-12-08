@@ -1,6 +1,7 @@
 """excessive_hold — an aircraft is holding near a watched airport.
 
-Heuristic: across the last hour, an icao24 spends >= 30 minutes airborne
+Heuristic: across the detector's 30-minute window (LOOKBACK_MINUTES in
+assets/detection.py), an icao24 spends >= 30 minutes airborne
 within 15 nm of a watched airport at < 15,000 ft while its heading
 sweeps through many compass sectors (a circling/holding pattern rather
 than transiting through). Wrap-safe circling test = number of distinct

@@ -52,8 +52,9 @@ class CaseCreateInput(BaseModel):
     severity_justification: str | None = Field(
         default=None,
         description=(
-            "Severity rationale sent on create. → AFM_Severity_Justification__c "
-            "(AFM_TriageNarrative also writes that field in Salesforce)."
+            "Severity rationale sent on create. → AFM_Severity_Justification__c. "
+            "AFM_TriageNarrative fills it when the create leaves it null; a value sent "
+            "here skips triage."
         ),
     )
     runbook_refs: list[str] = Field(

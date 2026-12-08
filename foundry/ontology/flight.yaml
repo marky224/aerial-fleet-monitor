@@ -48,7 +48,7 @@ source:
   endpoints:
     - derived: positions-stream on-ground->airborne edge (TakeoffDetector)
     - GET /v1/flights/{icao24}            # enrichment (FlightDetail)
-    - GET /v1/flights/{icao24}/trail      # trail; written by foundry_flight_enrichment
+    - GET /v1/flights/{icao24}/trail      # per-flight; enrichment: POST /v1/flights/trail/batch
   refreshCadence: |
     PK created on the 300 s positions cadence; enrichment re-upsert is
     per-flight (exact enrichment cadence is a sync_jobs wiring decision,
@@ -207,7 +207,8 @@ properties:
       occurred_at: timestamp
     description: |
       Ordered stage-transition events from FlightDetail.status_timeline.
-      Empty list until the enrichment write is wired.
+      One `departed` event on the takeoff create; foundry_flight_enrichment
+      then writes the API's timeline, which is always empty in v1.
   trail_2h:
     type: array<struct>          # logical; serialized as JSON string on the wire
     nullable: false
@@ -219,7 +220,8 @@ properties:
       speed_kt: integer | null
     description: |
       Position trail, 2h lookback (Flight Detail app §3.3 / acceptance #7),
-      from /v1/flights/{icao24}/trail. Empty list on the takeoff create;
+      from POST /v1/flights/trail/batch (the bulk form of
+      /v1/flights/{icao24}/trail). Empty list on the takeoff create;
       foundry_flight_enrichment fills it every 5 min.
 
 links:

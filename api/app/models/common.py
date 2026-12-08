@@ -7,9 +7,10 @@ or query params. Per-router models (Position, FlightDetail, SiteDetail,
 
 Pagination helpers are deliberately absent: only
 `GET /v1/cases/all-for-sync` pages, on an `updated_at` watermark
-(`next_cursor` + `truncated`, defined in `models/cases.py`). The other
-list endpoints return one bounded page: `items` + `count`, plus
-`truncated` on `/v1/positions/live` and `/v1/cases`.
+(`next_cursor` + `truncated`, defined in `models/cases.py`).
+`SiteListResponse` and `SiteFlightListResponse` return one bounded page
+(`items` + `count`); `PositionsLiveResponse` and `CaseListResponse` add
+`truncated`. The two trail endpoints return points, not pages.
 """
 
 from __future__ import annotations

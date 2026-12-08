@@ -1,7 +1,7 @@
 """case_detector — the anomaly -> Case orchestrator (Phase 05).
 
 Per the decoupled SF-write design (user 2026-05-21), this asset only
-*detects* and writes *local* cases. It reads the last hour of positions
+*detects* and writes *local* cases. It reads the last 30 minutes of positions
 (lakehouse), enriches them with flight-plan + nearest-watched-site
 columns, loads weather + open cases + airport coords from Postgres, runs
 every rule, dedups, and inserts the survivors into ``app.cases`` +
@@ -333,7 +333,7 @@ def _result_metadata(result: DetectionResult) -> dict[str, MetadataValue]:
     group_name="detection",
     deps=[opensky_positions, noaa_weather, static_reference],
     description=(
-        "Runs the anomaly rule engine over the last hour of positions and "
+        "Runs the anomaly rule engine over the last 30 minutes of positions and "
         "inserts detected cases into app.cases (severity in "
         "SF_PUSH_SEVERITIES → sf_sync_status='pending', else 'skipped'). "
         "The SF write is done separately by the case-sync push path."

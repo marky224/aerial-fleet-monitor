@@ -453,7 +453,8 @@ flight_plan_enrichment_schedule = ScheduleDefinition(
     job=flight_plan_enrichment_job,
     # :15 past the hour — offset from the other hourly jobs (:00 prune, :20
     # cases reconcile, :45 flight reconcile, :50 flight archive). The */5 jobs
-    # (NOAA, sites sync, aircraft reconcile, flight enrichment) also fire at :15.
+    # (NOAA, sites sync, aircraft reconcile, flight enrichment, case detector)
+    # also fire at :15.
     cron_schedule="15 * * * *",
     execution_timezone="UTC",
     default_status=DefaultScheduleStatus.RUNNING,
@@ -471,7 +472,7 @@ case_detector_schedule = ScheduleDefinition(
     execution_timezone="UTC",
     default_status=DefaultScheduleStatus.RUNNING,
     description=(
-        "Every 5 minutes: run the anomaly rule engine over the last hour of "
+        "Every 5 minutes: run the anomaly rule engine over the last 30 minutes of "
         "positions and insert detected cases into app.cases (pending). The SF "
         "write is decoupled — case_sync_retry_sensor pushes pending rows."
     ),
