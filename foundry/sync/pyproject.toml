@@ -1,7 +1,7 @@
 # Aerial Fleet Monitor — Foundry sync service
 #
-# Phase 03 scope: Dagster-driven service that reads the local /v1 API and
-# upserts Ontology objects (Aircraft, Flight, Site, Operator, Case-stub)
+# Dagster-driven service that reads the local /v1 API and
+# upserts Ontology objects (Aircraft, Flight, Site, Case)
 # into the AFM Foundry tenant via bearer-token auth. Separate venv from
 # api/ — Foundry SDK deps don't pollute the FastAPI runtime.
 

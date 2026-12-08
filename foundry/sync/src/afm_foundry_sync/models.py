@@ -240,7 +240,7 @@ class Aircraft(BaseModel):
 
     Carries the current observed position. Identity-side fields
     (registration, aircraft_type, operator_icao) come from FlightDetail and
-    are intentionally NOT populated by the 30s positions sync — adding them
+    are intentionally NOT populated by the 300 s positions sync — adding them
     would require a per-icao24 fanout to /v1/flights/{icao24}.
     """
 

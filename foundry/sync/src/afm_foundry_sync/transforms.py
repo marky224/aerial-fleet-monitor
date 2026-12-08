@@ -5,8 +5,8 @@ This module is the contract between the API-side shapes
 shapes (``models.Aircraft``, ``models.Site``). No I/O — fetching lives in
 ``api_readers.py`` and writing lives in ``ontology_writers.py``.
 
-Operator and Case transforms remain deferred: Operator is derived from
-Flight (its object type stays TBD); Case lands in Phase 05.
+There is no Operator transform (the Ontology has no Operator object
+type). Case maps through ``case_for_sync_to_case``.
 
 Flight has two construction paths, mirroring the modify-or-create write
 model: ``takeoff_to_flight`` builds the minimal create payload from the

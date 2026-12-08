@@ -25,8 +25,8 @@
 # wired into the foundry_positions_sync Dagster asset: a detected
 # on-ground->airborne edge triggers a create-only Flight upsert, with
 # detector state persisted across ticks via materialization metadata.
-# FlightDetail/trail enrichment is deferred (a per-icao24 /v1/flights
-# fanout off a slower cadence — out of scope for the 30s positions tick).
+# FlightDetail/trail enrichment runs separately: foundry_flight_enrichment,
+# a per-icao24 /v1/flights fanout every 5 min, outside the 300 s positions tick.
 
 objectType:
   apiName: Flight
@@ -39,7 +39,7 @@ objectType:
     /v1/flights/{icao24} and the position trail.
 
     Created with the synthesized identity (flight_id, icao24, takeoff_ts)
-    on the 30s positions cadence; all enrichment fields are nullable and
+    on the 300 s positions cadence; all enrichment fields are nullable and
     populated by a later modify-or-create re-upsert. Identity-side fields
     (registration, aircraft_type, operator_icao) live HERE, not on
     Aircraft — see foundry/ontology/aircraft.yaml.
@@ -48,9 +48,9 @@ source:
   endpoints:
     - derived: positions-stream on-ground->airborne edge (TakeoffDetector)
     - GET /v1/flights/{icao24}            # enrichment (FlightDetail)
-    - GET /v1/flights/{icao24}/trail      # trail; deferred with the write
+    - GET /v1/flights/{icao24}/trail      # trail; written by foundry_flight_enrichment
   refreshCadence: |
-    PK created on the 30s positions cadence; enrichment re-upsert is
+    PK created on the 300 s positions cadence; enrichment re-upsert is
     per-flight (exact enrichment cadence is a sync_jobs wiring decision,
     not a schema constraint).
   upsertKey: flight_id

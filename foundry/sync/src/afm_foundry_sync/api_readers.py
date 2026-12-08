@@ -1,7 +1,7 @@
 """Async HTTP clients for the AFM /v1 endpoints the sync reads from.
 
 Wraps a long-lived ``httpx.AsyncClient`` so the Dagster asset firing every
-30s reuses connections. Use as::
+300 s reuses connections. Use as::
 
     async with AfmApiClient(settings) as client:
         positions = await client.fetch_positions_live()
@@ -55,7 +55,7 @@ class AfmApiClient:
     """Async HTTP client for the local AFM /v1 API.
 
     Connection-pooled via a single ``httpx.AsyncClient`` for the lifetime of
-    the context manager — re-entered every Dagster asset tick (~30s).
+    the context manager — re-entered every Dagster asset tick (~300 s).
     """
 
     def __init__(self, settings: FoundrySettings) -> None:

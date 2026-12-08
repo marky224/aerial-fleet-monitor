@@ -144,27 +144,27 @@ properties:
   sla_inbound_count:
     type: integer
     nullable: true
-    description: Inbound arrivals in sla_period. Always 0 until Phase 05.
+    description: Inbound arrivals in sla_period. Always 0 in v1; not computed.
   sla_outbound_count:
     type: integer
     nullable: true
-    description: Outbound departures in sla_period. Always 0 until Phase 05.
+    description: Outbound departures in sla_period. Always 0 in v1; not computed.
   on_time_arrival_pct:
     type: double
     nullable: true
-    description: Arrival on-time percentage (0-100). Null until Phase 05.
+    description: Arrival on-time percentage (0-100). Always null in v1; not computed.
   on_time_departure_pct:
     type: double
     nullable: true
-    description: Departure on-time percentage (0-100). Null until Phase 05.
+    description: Departure on-time percentage (0-100). Always null in v1; not computed.
   avg_arrival_delay_min:
     type: double
     nullable: true
-    description: Average arrival delay in minutes. Null until Phase 05.
+    description: Average arrival delay in minutes. Always null in v1; not computed.
   avg_departure_delay_min:
     type: double
     nullable: true
-    description: Average departure delay in minutes. Null until Phase 05.
+    description: Average departure delay in minutes. Always null in v1; not computed.
   weather_impact:
     type: string
     nullable: true
@@ -174,8 +174,8 @@ properties:
     # RESOLVED 2026-05-15: stored in-tenant as a JSON-encoded `string` (the
     # array<struct> below is the LOGICAL shape; ontology_writers.py sends
     # json.dumps(list[...]), "[]" in v1). array<struct> is unsupported as a
-    # Foundry Action parameter; the field is empty until Phase 05 so there is
-    # no fidelity loss. Workshop/AIP parses the JSON when rendering the trend.
+    # Foundry Action parameter; the field is always empty in v1 (not computed),
+    # so there is no fidelity loss. Workshop/AIP parses the JSON when rendering the trend.
     type: array<struct>          # logical; serialized as JSON string on the wire
     nullable: false
     schema:
