@@ -6,5 +6,5 @@
     <length>4096</length>
     <visibleLines>5</visibleLines>
     <required>false</required>
-    <description>Agent-generated rationale for the severity assessment.</description>
+    <description>Rationale for the severity assessment, written by AFM_TriageNarrative through the Salesforce Models API.</description>
 </CustomField>
