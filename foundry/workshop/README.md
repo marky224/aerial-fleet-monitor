@@ -25,4 +25,4 @@ definitions, the shared altitude color palette, click-through wiring,
 and per-app verification steps.
 
 The walkthrough lives outside the public tree (it captures manual
-tenant-side steps). Maintainers: see `_private/docs/foundry/WORKSHOP_APPS.md`.
+tenant-side steps); maintainers keep it with the tenant notes.

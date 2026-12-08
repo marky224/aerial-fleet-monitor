@@ -1,7 +1,7 @@
 # Aerial Fleet Monitor — docker-compose stack
 #
-# Phase 00 services: postgres, api, dagster (user-code/webserver/daemon).
-# Observability (Loki/Promtail/Prometheus/Grafana) lands Phase 09.
+# Services: postgres, api, dagster (user-code/webserver/daemon), and the
+# observability stack (Loki/Promtail/Prometheus/Grafana), added in Phase 09.
 #
 # Bring up with:    docker compose up -d
 # Tail logs:        make logs
