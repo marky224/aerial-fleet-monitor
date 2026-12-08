@@ -95,8 +95,8 @@ properties:
     type: string
     nullable: true
     description: |
-      Operating airline's ICAO code. Scalar only in v1 — the Operator
-      object type is deferred (ONTOLOGY.md § Operator stays TBD).
+      Operating airline's ICAO code. Scalar only in v1 — there is no
+      Operator object type.
   customer_region:
     type: string
     nullable: true
@@ -219,13 +219,13 @@ properties:
       speed_kt: integer | null
     description: |
       Position trail, 2h lookback (Flight Detail app §3.3 / acceptance #7),
-      from /v1/flights/{icao24}/trail. Empty list until the trail fetch is
-      wired (deferred with the Flight write).
+      from /v1/flights/{icao24}/trail. Empty list on the takeoff create;
+      foundry_flight_enrichment fills it every 5 min.
 
 links:
   # Outbound links FROM Flight. The inbound Aircraft —aircraft_flights→ Flight
-  # link is declared on aircraft.yaml. Operator —operates→ Flight is deferred
-  # with the Operator object type (ONTOLOGY.md § Operator stays TBD).
+  # link is declared on aircraft.yaml. There is no Operator —operates→ Flight
+  # link: the Ontology has no Operator object type.
   - apiName: flight_origin
     target: Site
     cardinality: many-to-one

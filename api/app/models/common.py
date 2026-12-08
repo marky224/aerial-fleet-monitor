@@ -5,10 +5,11 @@ or query params. Per-router models (Position, FlightDetail, SiteDetail,
 ...) live next to their router in `positions.py` / `flights.py` /
 `sites.py` — they import their Literals from here.
 
-Pagination helpers are deliberately absent: no endpoint uses cursor
-pagination (every list response is bounded — `count` + `items` only).
-The `next_cursor` on the Foundry sync's case read is an `updated_at`
-watermark (`models/cases.py`), not a page cursor.
+Pagination helpers are deliberately absent: only
+`GET /v1/cases/all-for-sync` pages, on an `updated_at` watermark
+(`next_cursor` + `truncated`, defined in `models/cases.py`). The other
+list endpoints return one bounded page: `items` + `count`, plus
+`truncated` on `/v1/positions/live` and `/v1/cases`.
 """
 
 from __future__ import annotations

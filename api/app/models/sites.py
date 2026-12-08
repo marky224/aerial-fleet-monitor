@@ -110,10 +110,10 @@ class SparklinePoint(BaseModel):
 class SiteSla(BaseModel):
     """Response for GET /v1/sites/{icao}/sla.
 
-    The counts are always 0 and the on-time and delay fields always null
-    in v1: nothing computes them. `weather_impact` and `flight_category`
-    come from the site's current weather. The shape stays so the dashboard
-    renders the scorecard with a no-data fallback.
+    The inbound and outbound counts are always 0 and the on-time and
+    delay fields always null in v1: nothing computes them. `weather_impact`
+    and `flight_category` come from the site's current weather. The shape
+    stays so the dashboard renders the scorecard with a no-data fallback.
     """
 
     icao: str = Field(description="4-char ICAO identifier.")
@@ -152,10 +152,10 @@ class SiteSla(BaseModel):
 class FlightSummary(BaseModel):
     """One row of GET /v1/sites/{icao}/{inbound,outbound}.
 
-    `origin_icao`, `destination_icao`, `eta_minutes`, and `status` (other
-    than 'unknown') depend on the flight-plan asset deferred from Phase
-    01. They surface here as documented nulls / 'unknown' until that
-    lands.
+    `eta_minutes` is always null and `status` always 'unknown' in v1.
+    `origin_icao` and `destination_icao` come from app.current_positions,
+    which the OpenSky ingest leaves null (flight_plan_enrichment writes
+    app.flight_plans, which this endpoint does not read).
     """
 
     icao24: str = Field(description="Lowercase 24-bit ICAO transponder address.")

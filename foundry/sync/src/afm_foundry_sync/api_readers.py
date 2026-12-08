@@ -1,7 +1,7 @@
 """Async HTTP clients for the AFM /v1 endpoints the sync reads from.
 
-Wraps a long-lived ``httpx.AsyncClient`` so the Dagster asset firing every
-300 s reuses connections. Use as::
+Wraps a long-lived ``httpx.AsyncClient`` so each sync run reuses
+connections. Use as::
 
     async with AfmApiClient(settings) as client:
         positions = await client.fetch_positions_live()
@@ -55,14 +55,14 @@ class AfmApiClient:
     """Async HTTP client for the local AFM /v1 API.
 
     Connection-pooled via a single ``httpx.AsyncClient`` for the lifetime of
-    the context manager — re-entered every Dagster asset tick (~300 s).
+    the context manager — re-entered on every sync job run.
     """
 
     def __init__(self, settings: FoundrySettings) -> None:
         self._client = httpx.AsyncClient(
             base_url=settings.AFM_API_BASE,
             timeout=_REQUEST_TIMEOUT,
-            # TODO(phase-04): inject Authorization header when real JWT auth lands.
+            # No Authorization header: no login is built in v1.
         )
 
     async def __aenter__(self) -> Self:
@@ -123,7 +123,7 @@ class AfmApiClient:
         is *one* call, not ~thousands). A transport blip, or a server-side
         mid-scan IO error truncating the NDJSON after a 200, just ends the
         stream early; ``enriched_sync_flights`` falls back to detail-only
-        enrichment for the unseen icao24 and the next hourly run carries the
+        enrichment for the unseen icao24 and the next run carries the
         trail forward (idempotent, latest-per-icao24 ⇒ convergent).
         """
         body: dict[str, Any] = {"icao24s": icao24s, "lookback": lookback}

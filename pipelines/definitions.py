@@ -375,11 +375,12 @@ foundry_cases_reconcile_schedule = ScheduleDefinition(
 foundry_flight_reconcile_schedule = ScheduleDefinition(
     name="foundry_flight_reconcile_schedule",
     job=foundry_flight_reconcile_job,
-    # :45 past the hour — after the :30 flight enrichment so the Flight set it
-    # reads is post-enrichment-stable, and offset from the :00 aircraft
-    # reconcile/prune. The per-run delete cap means the first reconcile drains
-    # the one-time backlog over several hourly runs; the asset's overlap guard
-    # prevents a new tick stacking on a still-draining one.
+    # :45 past the hour — offset from the other hourly jobs (:00 prune, :15
+    # flight-plan enrichment, :20 cases reconcile, :50 flight archive). The */5
+    # flight enrichment and aircraft reconcile also fire at :45; that is safe
+    # (see foundry_flight_enrichment_schedule). The per-run delete cap means the
+    # first reconcile drains the one-time backlog over several hourly runs; the
+    # asset's overlap guard prevents a new tick stacking on a still-draining one.
     cron_schedule="45 * * * *",
     execution_timezone="UTC",
     default_status=DefaultScheduleStatus.RUNNING,
@@ -450,9 +451,9 @@ foundry_flight_enrichment_schedule = ScheduleDefinition(
 flight_plan_enrichment_schedule = ScheduleDefinition(
     name="flight_plan_enrichment_schedule",
     job=flight_plan_enrichment_job,
-    # :15 past the hour — staggered between the :00 reconcile/prune and
-    # the :30 Foundry flight enrichment to avoid contending on OpenSky
-    # rate-limit credits or the API host's HTTP capacity.
+    # :15 past the hour — offset from the other hourly jobs (:00 prune, :20
+    # cases reconcile, :45 flight reconcile, :50 flight archive). The */5 jobs
+    # (NOAA, sites sync, aircraft reconcile, flight enrichment) also fire at :15.
     cron_schedule="15 * * * *",
     execution_timezone="UTC",
     default_status=DefaultScheduleStatus.RUNNING,

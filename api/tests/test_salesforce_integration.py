@@ -217,10 +217,8 @@ async def test_get_user_custom_perms_resolves_demo_users(
 ) -> None:
     """Each demo user's Permission Set bundles the matching ``AFM_Region_*`` custom perm.
 
-    This is the read path the Half-B JWT scope claim will use
-    (SALESFORCE.md §5.3 — "PS exists primarily to populate the AFM JWT
-    scope claim"). It's wired and testable now even though Half-A
-    doesn't enforce it on requests.
+    This is the read path a login would use. None is built in v1, so
+    nothing enforces it on requests.
     """
     safe_username = username.replace("'", "\\'")
     [u] = _verifier_query(f"SELECT Id FROM User WHERE Username='{safe_username}' AND IsActive=true")

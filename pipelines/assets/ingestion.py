@@ -8,7 +8,8 @@ writes an atomic Parquet snapshot per cycle, and UPSERTs to
 non-NULL wins. ``origin_icao`` and ``destination_icao`` stay NULL:
 OpenSky's ``/states/all`` doesn't carry flight-plan data and the
 per-aircraft ``/flights`` endpoint would blow the free-tier credit
-budget; they're deferred to a future flight-plan asset.
+budget. They stay NULL in this table; ``flight_plan_enrichment`` writes
+origin and destination to ``app.flight_plans`` instead.
 
 ``noaa_weather`` (every 5 min): one ``?ids=`` call to NOAA's
 ``/data/metar`` and one to ``/data/taf`` covers all watched airports.

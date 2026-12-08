@@ -413,7 +413,7 @@ class FlightLifecycleDetector:
         landing edge so the landing stamps that exact leg. A landing for an
         icao24 with no open flight (we never saw its takeoff — e.g. it was
         already airborne when tracking began) emits no Landing: we don't own
-        a flight_id to stamp, and the hourly enrichment + reconcile handle it.
+        a flight_id to stamp, and the 5-min enrichment + hourly reconcile handle it.
     """
 
     def __init__(
@@ -597,7 +597,7 @@ async def full_sync_sites(
 # ~9k, minus the ~700 in-scope live set); at _MAX_BATCH=100 that is ~90
 # sequential applyBatch calls in one run against a slow Foundry API on a
 # co-resident host. Cap deletes per run and let the backlog drain over a few
-# 2-min ticks (the overlap guard prevents run stacking). Steady-state runs
+# 5-min ticks (the overlap guard prevents run stacking). Steady-state runs
 # delete far below this, so the cap is invisible after the initial drain.
 _AIRCRAFT_RECONCILE_DELETE_CAP = 5000
 
@@ -870,7 +870,7 @@ async def reconcile_flights(
 # scan (``stream_flight_trails``) rather than per-flight, chunk size no
 # longer drives scan count; it is purely the memory bound and the unit of
 # partial progress (an upsert that raises → FoundrySyncSkipped leaves
-# earlier chunks persisted; the next hourly run carries forward).
+# earlier chunks persisted; the next run carries forward).
 _ENRICHMENT_CHUNK = 50
 
 # Concurrency of the per-icao24 *detail* fanout (``fetch_flight``). The 2h
@@ -918,7 +918,7 @@ async def enriched_sync_flights(
     **Trail resilience.** If the batched trail call fails (transport, or a
     server-side mid-scan IO error truncating the NDJSON after a 200), the
     unseen icao24 are enriched **detail-only** (route / registration /
-    status — just no trail) rather than aborting; the next hourly run
+    status — just no trail) rather than aborting; the next run
     carries the trail forward (idempotent, latest-per-icao24 ⇒ convergent).
     Foundry-side I/O (``list_flight_pks`` / ``upsert_flight_batch``) still
     bubbles to ``guarded_sync`` → ``FoundrySyncSkipped`` — the tenant being
@@ -1018,7 +1018,7 @@ async def enriched_sync_flights(
                     await _flush()
         except httpx.HTTPError as exc:
             # Batched trail call failed — enrich the rest detail-only; the
-            # next hourly run carries the trail forward (convergent).
+            # next run carries the trail forward (convergent).
             logger.warning(
                 "foundry_enrichment_trail_batch_failed",
                 error=type(exc).__name__,

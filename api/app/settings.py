@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
-        extra="ignore",  # tolerate phase-future vars in .env
+        extra="ignore",  # tolerate vars this class does not read
         case_sensitive=False,
     )
 

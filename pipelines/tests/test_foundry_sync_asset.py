@@ -327,7 +327,7 @@ def test_flight_enrichment_real_defect_is_not_swallowed(
 def test_flight_enrichment_overlap_guard_skips_when_sibling_run_in_progress(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The hourly schedule must not stack a second run on a slow one: if
+    """The 5-min schedule must not stack a second run on a slow one: if
     another run of the job is in progress, the tick is a coalesced skip
     (surfaced via skip_reason) and the enrichment body never runs."""
 

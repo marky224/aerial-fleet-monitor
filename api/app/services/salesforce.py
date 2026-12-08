@@ -380,7 +380,7 @@ class SalesforceService:
             self._synthesize_and_post_brief_sync, prompt, chatter_group_id, subject
         )
 
-    # -- scope read (Half-A: provided + tested, not yet wired) ------------
+    # -- scope read (provided + tested, not wired into request scope) -----
 
     def _user_custom_perms_sync(self, user_id: str) -> list[str]:
         # Two queries — SOQL allows only ONE level of semi-join nesting (a
@@ -408,8 +408,8 @@ class SalesforceService:
     async def get_user_custom_perms(self, user_id: str) -> list[str]:
         """Custom-permission API names assigned to a user (scope source).
 
-        Wired into request scope in the Half-B re-plan; here so the SF
-        query is implemented + integration-testable now.
+        Not wired into request scope (no login is built in v1); provided
+        so the SF query is implemented and integration-tested.
         """
         return await asyncio.to_thread(self._user_custom_perms_sync, user_id)
 

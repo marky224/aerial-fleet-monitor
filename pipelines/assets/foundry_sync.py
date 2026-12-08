@@ -4,14 +4,14 @@
 interval): reads ``/v1/positions/live`` and upserts the
 ``Aircraft`` Ontology object. ``foundry_sites_sync`` (every 5 min): full
 refresh of the ``Site`` object from ``/v1/sites`` + per-site SLA.
-``foundry_aircraft_reconcile`` (hourly, Fix C): the positions sync is
+``foundry_aircraft_reconcile`` (every 5 min, Fix C): the positions sync is
 upsert-only and never deletes, so departed aircraft persist in the
 Ontology forever — this evicts the Aircraft objects whose icao24 is no
 longer in the live feed (with an empty-live safety guard; see
 ``afm_foundry_sync.sync_jobs.reconcile_aircraft``). It mirrors the
 ``prune_stale_positions`` (Fix B) pattern on the Foundry side.
 ``foundry_flight_enrichment`` (every 5 min, so the 2h ``trailPath`` head
-tracks the 2-min Aircraft markers): the takeoff path writes Flight
+tracks the 5-min Aircraft markers): the takeoff path writes Flight
 objects with only their synthesized identity, so this backfills
 route/operator/registration/status + 2h trail from ``/v1/flights`` for
 the latest flight per icao24 (see
