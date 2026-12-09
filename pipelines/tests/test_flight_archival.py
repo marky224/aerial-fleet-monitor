@@ -150,7 +150,7 @@ def test_archive_writes_and_verifies_before_deleting(tmp_path, monkeypatch):
 def test_archive_skips_unsettled_within_grace(tmp_path, monkeypatch):
     lake = LakehouseResource(lake_path=str(tmp_path))
     now = datetime(2026, 5, 29, 18, 0, tzinfo=UTC)
-    # landed 1h ago < 2h grace -> NOT settled (go-around self-heal window open).
+    # landed 1h ago < 2h grace -> NOT settled (grace window open).
     pages = [[_foundry_flight("abc123-100", landed="2026-05-29T17:00:00Z")]]
     probe: list[tuple[list[str], bool]] = []
     _patch_writer(monkeypatch, pages, lake, probe)

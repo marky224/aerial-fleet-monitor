@@ -60,11 +60,11 @@ from pipelines.resources.lakehouse import LakehouseResource
 _CHECK_ROWCOUNT = "archive_rowcount_matches"
 _CHECK_PAST_RETENTION = "no_completed_flight_past_retention"
 
-# Archive completed flights whose landing is older than this grace window. This
-# is a CORRECTNESS floor, not arbitrary: the A2 landing stamp can momentarily
-# mark a go-around `landed`, and the next hourly enrichment self-heals it — but
-# only while the flight is still in Foundry. 2 h (>= 2 enrichment cycles)
-# guarantees the self-heal can fire before archive+delete removes the flight.
+# Archive completed flights whose landing is older than this grace window. The
+# A2 landing stamp can mark a go-around `landed`, and nothing in v1 clears its
+# landed_at: the 5-min enrichment sends no landed_at (the API's timeline is
+# always empty) and enriches only the newest flight per icao24. So the window
+# only delays the archive of a wrongly stamped flight; it does not undo the stamp.
 # Tunable module constant; flag for review before changing.
 _ARCHIVE_GRACE = timedelta(hours=2)
 
@@ -196,9 +196,9 @@ async def _run_flight_archive(
             async for page in writer.iter_completed_flights():
                 completed_seen += len(page)
 
-                # Settled = landed_at older than the grace window (self-heal
-                # window has passed). A go-around briefly stamped `landed`
-                # within the window is intentionally left for now.
+                # Settled = landed_at older than the grace window. A flight
+                # stamped `landed` inside the window, a go-around included, is
+                # left for a later run.
                 eligible: list[tuple[dict[str, Any], datetime]] = []
                 for obj in page:
                     landed = _parse_iso(obj.get("landedAt"))

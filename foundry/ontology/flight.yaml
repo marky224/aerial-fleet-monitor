@@ -25,8 +25,8 @@
 # wired into the foundry_positions_sync Dagster asset: a detected
 # on-ground->airborne edge triggers a create-only Flight upsert, with
 # detector state persisted across ticks via materialization metadata.
-# FlightDetail/trail enrichment is deferred (a per-icao24 /v1/flights
-# fanout off a slower cadence — out of scope for the 30s positions tick).
+# FlightDetail/trail enrichment runs separately: foundry_flight_enrichment,
+# a per-icao24 /v1/flights fanout every 5 min, outside the 300 s positions tick.
 
 objectType:
   apiName: Flight
@@ -39,7 +39,7 @@ objectType:
     /v1/flights/{icao24} and the position trail.
 
     Created with the synthesized identity (flight_id, icao24, takeoff_ts)
-    on the 30s positions cadence; all enrichment fields are nullable and
+    on the 300 s positions cadence; all enrichment fields are nullable and
     populated by a later modify-or-create re-upsert. Identity-side fields
     (registration, aircraft_type, operator_icao) live HERE, not on
     Aircraft — see foundry/ontology/aircraft.yaml.
@@ -48,9 +48,9 @@ source:
   endpoints:
     - derived: positions-stream on-ground->airborne edge (TakeoffDetector)
     - GET /v1/flights/{icao24}            # enrichment (FlightDetail)
-    - GET /v1/flights/{icao24}/trail      # trail; deferred with the write
+    - GET /v1/flights/{icao24}/trail      # per-flight; enrichment: POST /v1/flights/trail/batch
   refreshCadence: |
-    PK created on the 30s positions cadence; enrichment re-upsert is
+    PK created on the 300 s positions cadence; enrichment re-upsert is
     per-flight (exact enrichment cadence is a sync_jobs wiring decision,
     not a schema constraint).
   upsertKey: flight_id
@@ -95,8 +95,8 @@ properties:
     type: string
     nullable: true
     description: |
-      Operating airline's ICAO code. Scalar only in v1 — the Operator
-      object type is deferred (ONTOLOGY.md § Operator stays TBD).
+      Operating airline's ICAO code. Scalar only in v1 — there is no
+      Operator object type.
   customer_region:
     type: string
     nullable: true
@@ -207,7 +207,8 @@ properties:
       occurred_at: timestamp
     description: |
       Ordered stage-transition events from FlightDetail.status_timeline.
-      Empty list until the enrichment write is wired.
+      One `departed` event on the takeoff create; foundry_flight_enrichment
+      then writes the API's timeline, which is always empty in v1.
   trail_2h:
     type: array<struct>          # logical; serialized as JSON string on the wire
     nullable: false
@@ -219,13 +220,14 @@ properties:
       speed_kt: integer | null
     description: |
       Position trail, 2h lookback (Flight Detail app §3.3 / acceptance #7),
-      from /v1/flights/{icao24}/trail. Empty list until the trail fetch is
-      wired (deferred with the Flight write).
+      from POST /v1/flights/trail/batch (the bulk form of
+      /v1/flights/{icao24}/trail). Empty list on the takeoff create;
+      foundry_flight_enrichment fills it every 5 min.
 
 links:
   # Outbound links FROM Flight. The inbound Aircraft —aircraft_flights→ Flight
-  # link is declared on aircraft.yaml. Operator —operates→ Flight is deferred
-  # with the Operator object type (ONTOLOGY.md § Operator stays TBD).
+  # link is declared on aircraft.yaml. There is no Operator —operates→ Flight
+  # link: the Ontology has no Operator object type.
   - apiName: flight_origin
     target: Site
     cardinality: many-to-one

@@ -81,5 +81,5 @@ def stream_stub() -> None:
     """
     raise NotImplementedYet(
         "WebSocket /v1/positions/stream is reserved for v2. "
-        "Use GET /v1/positions/live with 30s polling for now."
+        "Use GET /v1/positions/live with 300 s polling for now."
     )

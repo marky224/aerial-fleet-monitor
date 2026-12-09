@@ -16,7 +16,7 @@ The full testing specification documents AFM's test pyramid (pytest unit + integ
 - CI pipeline (one GitHub Actions workflow: secret scan + lint + unit (with coverage gates) + OpenAPI contract, run in parallel; the Salesforce integration suite runs locally, not in CI)
 - Coverage gates enforced in CI via `--cov-fail-under` (API ≥75%, pipelines ≥70%, Foundry sync ≥75%; Apex organic 75%+) — no third-party coverage service or badge
 - Test authoring conventions (one assertion per test, AAA structure, fixtures over factories, frozen time for time-dependent logic)
-- Flake handling (retries, quarantine policy, escape hatch)
+- Flake handling (a quarantine policy; no retry plugin is installed, so nothing reruns a failed test)
 - What we don't test in v1 (perf/load, mutation, visual regression, Salesforce metadata snapshots, chaos)
 
 The full testing specification is available on request.

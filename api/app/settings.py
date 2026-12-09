@@ -4,9 +4,8 @@ Driven by pydantic-settings. The single module-level `settings` instance
 is constructed at import time so any module can `from app.settings import
 settings` and get a fully validated object.
 
-Variables follow the `.env.example` naming. Anything Phase 00 doesn't
-need is intentionally absent from this class — phase-specific settings
-get added when the matching phase lands.
+Variables follow the `.env.example` naming. Settings were added as the
+code that reads them landed.
 """
 
 from __future__ import annotations
@@ -24,7 +23,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
-        extra="ignore",  # tolerate phase-future vars in .env
+        extra="ignore",  # tolerate vars this class does not read
         case_sensitive=False,
     )
 
@@ -69,7 +68,7 @@ class Settings(BaseSettings):
     expose_docs: bool = Field(default=False)
 
     # Phase 04 — Salesforce (Agentforce DE org). Optional so the API still
-    # boots in Phase 02/03 (and any env without SF) — SalesforceService
+    # boots in any env without Salesforce settings — SalesforceService
     # validates presence at first use and raises a clean 503 otherwise.
     # AFM→SF auth is OAuth 2.0 Client Credentials against the org's My
     # Domain token endpoint (see docs/build/04_salesforce_setup.md).

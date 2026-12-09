@@ -20,8 +20,7 @@ from app.models.positions import Position
 class FlightStatusEvent(BaseModel):
     """A discrete event in a flight's lifecycle timeline.
 
-    Phase 02 returns an empty timeline — events are populated in Phase 05
-    when the case-detector pipeline begins emitting them.
+    The API returns an empty timeline in v1: nothing computes these events.
     """
 
     stage: FlightStage = Field(description="Lifecycle stage of the event.")
@@ -33,8 +32,10 @@ class FlightDetail(BaseModel):
 
     Read path: app.current_positions (telemetry) joined with
     ref.aircraft_registry (type/registration). `origin_icao` and
-    `destination_icao` are reserved for a future flight-plan asset
-    and are always null in v1.
+    `destination_icao` come from app.current_positions, which the OpenSky
+    ingest leaves null, so they are always null in v1
+    (flight_plan_enrichment writes app.flight_plans, which this endpoint
+    does not read).
     """
 
     icao24: str = Field(description="Lowercase 24-bit ICAO transponder address.")
@@ -45,14 +46,10 @@ class FlightDetail(BaseModel):
         description="ICAO operator code (e.g. 'UAL'); often derived from callsign prefix."
     )
     origin_icao: str | None = Field(
-        description=(
-            "Departure airport ICAO. Reserved for a future flight-plan asset " "— null in v1."
-        )
+        description="Departure airport ICAO from app.current_positions; always null in v1."
     )
     destination_icao: str | None = Field(
-        description=(
-            "Arrival airport ICAO. Reserved for a future flight-plan asset " "— null in v1."
-        )
+        description="Arrival airport ICAO from app.current_positions; always null in v1."
     )
     customer_region: CustomerRegion = Field(
         description="Region attribution if currently inside a customer zone."
@@ -62,7 +59,7 @@ class FlightDetail(BaseModel):
         description="Estimated minutes to destination if computable; null otherwise."
     )
     status_timeline: list[FlightStatusEvent] = Field(
-        description="Lifecycle events for this flight. Empty until Phase 05 populates it."
+        description="Lifecycle events for this flight. Always empty in v1; not computed."
     )
     open_case_ids: list[str] = Field(
         description="AFM case IDs currently open against this flight. Empty until Phase 05."

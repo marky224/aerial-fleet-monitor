@@ -160,7 +160,7 @@ Then:
 - Dagster: [http://localhost:3000](http://localhost:3000)
 - Grafana: [http://localhost:3001](http://localhost:3001) (user `admin`; set `GRAFANA_ADMIN_PASSWORD` in `.env`)
 - Prometheus: [http://localhost:9090](http://localhost:9090)
-- Dashboard: Foundry workspace (separate developer-tier tenant; tenant URL in `_private/foundry/.env`)
+- Dashboard: Foundry workspace (separate developer-tier tenant; its URL is kept outside the repo)
 
 For Salesforce integration: a separate Agentforce Developer Edition org is required.
 

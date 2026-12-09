@@ -1,6 +1,6 @@
 """Live ingestion assets — OpenSky positions and NOAA weather.
 
-``opensky_positions`` (every 30 s): polls OpenSky's ``/states/all``,
+``opensky_positions`` (every 300 s): polls OpenSky's ``/states/all``,
 filters the icao24 denylist, region-tags via the watched-airport list,
 writes an atomic Parquet snapshot per cycle, and UPSERTs to
 ``app.current_positions``. ``aircraft_type`` enriches from
@@ -8,7 +8,8 @@ writes an atomic Parquet snapshot per cycle, and UPSERTs to
 non-NULL wins. ``origin_icao`` and ``destination_icao`` stay NULL:
 OpenSky's ``/states/all`` doesn't carry flight-plan data and the
 per-aircraft ``/flights`` endpoint would blow the free-tier credit
-budget; they're deferred to a future flight-plan asset.
+budget. They stay NULL in this table; ``flight_plan_enrichment`` writes
+origin and destination to ``app.flight_plans`` instead.
 
 ``noaa_weather`` (every 5 min): one ``?ids=`` call to NOAA's
 ``/data/metar`` and one to ``/data/taf`` covers all watched airports.
@@ -263,8 +264,8 @@ def _upsert_current_positions(
     description="Polls OpenSky for current positions in the US bounding box.",
     metadata={
         "source": "OpenSky Network /states/all",
-        "cadence": "30s",
-        "credit_cost_per_call": 1,
+        "cadence": "300s",
+        "credit_cost_per_call": 4,
     },
 )
 def opensky_positions(

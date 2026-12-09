@@ -6,10 +6,11 @@ and discovered by the webserver/daemon via `workspace.yaml`.
 Assets, schedules, sensors, and resources are added phase by phase:
 
   Phase 01 — Reference data + OpenSky + NOAA ingestion assets, schedules,
-             and an OpenSky sensor (Dagster schedules are minute-resolution
-             so the spec's 30s OpenSky cadence is a sensor, not a schedule).
+             and an OpenSky sensor (Dagster schedules are minute-resolution,
+             so the spec's 30 s OpenSky cadence needed a sensor; it now fires
+             every 300 s, see the comment above `opensky_positions_sensor`).
   Phase 05 — Case detector asset and rule-engine resources.
-  Phase 07 — Daily brief asset.
+  Phase 11 — Daily brief assets.
 
 Schedules and the sensor default to RUNNING so the stack ticks
 immediately on startup — matches the local-first MVP "flip the switch
@@ -374,11 +375,12 @@ foundry_cases_reconcile_schedule = ScheduleDefinition(
 foundry_flight_reconcile_schedule = ScheduleDefinition(
     name="foundry_flight_reconcile_schedule",
     job=foundry_flight_reconcile_job,
-    # :45 past the hour — after the :30 flight enrichment so the Flight set it
-    # reads is post-enrichment-stable, and offset from the :00 aircraft
-    # reconcile/prune. The per-run delete cap means the first reconcile drains
-    # the one-time backlog over several hourly runs; the asset's overlap guard
-    # prevents a new tick stacking on a still-draining one.
+    # :45 past the hour — offset from the other hourly jobs (:00 prune, :15
+    # flight-plan enrichment, :20 cases reconcile, :50 flight archive). The */5
+    # flight enrichment and aircraft reconcile also fire at :45; that is safe
+    # (see foundry_flight_enrichment_schedule). The per-run delete cap means the
+    # first reconcile drains the one-time backlog over several hourly runs; the
+    # asset's overlap guard prevents a new tick stacking on a still-draining one.
     cron_schedule="45 * * * *",
     execution_timezone="UTC",
     default_status=DefaultScheduleStatus.RUNNING,
@@ -449,9 +451,10 @@ foundry_flight_enrichment_schedule = ScheduleDefinition(
 flight_plan_enrichment_schedule = ScheduleDefinition(
     name="flight_plan_enrichment_schedule",
     job=flight_plan_enrichment_job,
-    # :15 past the hour — staggered between the :00 reconcile/prune and
-    # the :30 Foundry flight enrichment to avoid contending on OpenSky
-    # rate-limit credits or the API host's HTTP capacity.
+    # :15 past the hour — offset from the other hourly jobs (:00 prune, :20
+    # cases reconcile, :45 flight reconcile, :50 flight archive). The */5 jobs
+    # (NOAA, sites sync, aircraft reconcile, flight enrichment, case detector)
+    # also fire at :15.
     cron_schedule="15 * * * *",
     execution_timezone="UTC",
     default_status=DefaultScheduleStatus.RUNNING,
@@ -469,7 +472,7 @@ case_detector_schedule = ScheduleDefinition(
     execution_timezone="UTC",
     default_status=DefaultScheduleStatus.RUNNING,
     description=(
-        "Every 5 minutes: run the anomaly rule engine over the last hour of "
+        "Every 5 minutes: run the anomaly rule engine over the last 30 minutes of "
         "positions and insert detected cases into app.cases (pending). The SF "
         "write is decoupled — case_sync_retry_sensor pushes pending rows."
     ),

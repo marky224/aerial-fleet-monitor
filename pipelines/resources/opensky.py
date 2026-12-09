@@ -12,9 +12,9 @@ Bbox ``/states/all`` cost is **4 credits per call** at the CONUS bbox
 (verified 2026-05-26: 999/999 consecutive paid polls drained
 ``X-Rate-Limit-Remaining`` by exactly 4 — supersedes the prior
 "1 credit per call" claim in ``PIPELINES.md`` §3.1, which appears to
-have been an assumption, not an OpenSky-documented rate). At 120-second
+have been an assumption, not an OpenSky-documented rate). At the 300-second
 cadence (see ``opensky_positions_sensor`` in ``pipelines/definitions.py``)
-that totals 2,880 credits/day, leaving ~1,120 of the 4,000/day
+that totals 1,152 credits/day, leaving ~2,848 of the 4,000/day
 authenticated-tier budget for ``/flights/aircraft`` queries. Note:
 ``/flights/aircraft`` does not appear to drain the same visible
 ``X-Rate-Limit-Remaining`` counter — its quota is separate and bounded

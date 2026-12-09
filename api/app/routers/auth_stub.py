@@ -1,11 +1,10 @@
-"""GET /v1/auth/me — auth stub for Phase 02 + 03.
+"""GET /v1/auth/me — auth stub.
 
-Returns a hardcoded internal-ops session envelope. Real Salesforce
-OAuth + JWT-derived identity lands in Phase 04; replacing this router
-is part of that phase's work.
+Returns a hardcoded internal-ops session envelope. No login is built in
+v1.
 
 The Scope object behind the response comes from `dependencies.get_scope`,
-which Phase 04 replaces with JWT-derived scope. This router's job is
+the matching stub. This router's job is
 purely presentational — projecting Scope's four canonical fields plus
 the three wire-format fields (read_only, expires_at, salesforce_user_id)
 into MeResponse.
@@ -32,17 +31,14 @@ class MeResponse(BaseModel):
 
     user_handle: str = Field(description="Caller identity, e.g. 'internal-ops'.")
     salesforce_user_id: str | None = Field(
-        description="Salesforce User Id. Null until Phase 04 OAuth lands."
+        description="Salesforce User Id. Always null in v1 (no login is built)."
     )
     region: Region = Field(description="Region scope: 'west', 'east', or 'all'.")
     custom_perms: list[str] = Field(
-        description="Salesforce custom permissions on the user. Empty in Phase 02."
+        description="Salesforce custom permissions on the user. Always empty in v1."
     )
     read_only: bool = Field(
-        description=(
-            "True for the internal-ops stub. Blocks state-changing endpoints "
-            "once they exist (Phase 04+)."
-        )
+        description="Always true for the internal-ops stub. Nothing in the API reads it."
     )
     expires_at: datetime = Field(description="Session expiry timestamp. Stub: now + 24h.")
     sites_in_scope: list[str] = Field(
@@ -54,7 +50,7 @@ class MeResponse(BaseModel):
 def me(scope: Annotated[Scope, Depends(get_scope)]) -> MeResponse:
     """Return the current session identity and scope.
 
-    Phase 02 stub — every caller gets the same internal-ops envelope.
+    Stub — every caller gets the same internal-ops envelope.
     """
     return MeResponse(
         user_handle=scope.user_handle,

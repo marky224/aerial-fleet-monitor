@@ -1,8 +1,7 @@
 # Aerial Fleet Monitor — API package
 #
-# Phase 00 scope: skeleton FastAPI app exposing /v1/health only.
-# Runtime deps stay minimal here; phase-specific deps (simple_salesforce,
-# etc.) are added as the matching phase lands.
+# The FastAPI service: the /v1 read API, the Salesforce case sync, the
+# daily brief and Prometheus metrics.
 
 [build-system]
 requires = ["setuptools>=77", "wheel"]

@@ -1492,7 +1492,7 @@ async def test_enriched_sync_flights_trail_batch_failure_falls_back_to_detail_on
     # The batched trail call failing (transport, or a mid-scan IO truncation)
     # must NOT abort the pass and must NOT bubble to FoundrySyncSkipped: the
     # active flights still enrich detail-only (route/registration/status —
-    # just no trail), and the next hourly run carries the trail forward.
+    # just no trail), and the next run carries the trail forward.
     respx.get(_FLIGHT_OBJECTS_URL).mock(
         return_value=httpx.Response(
             200,

@@ -431,7 +431,7 @@ def test_get_site_sla_weather_impact_from_lifr(
     result = query_service.get_site_sla(scope=internal_scope, icao="KSFO", period="last_24h")
     assert result.weather_impact == "high"
     assert result.flight_category == "LIFR"
-    assert result.on_time_arrival_pct is None  # Phase 05 populates
+    assert result.on_time_arrival_pct is None  # not computed in v1
 
 
 # === list_inbound / list_outbound ===

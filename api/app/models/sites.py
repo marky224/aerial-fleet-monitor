@@ -100,38 +100,41 @@ class SparklinePoint(BaseModel):
 
     day: date = Field(description="Calendar day this point represents (UTC).")
     on_time_pct: float | None = Field(
-        description="On-time percentage for that day (0-100). Null until Phase 05."
+        description="On-time percentage for that day (0-100). Always null in v1; not computed."
     )
     avg_delay_min: float | None = Field(
-        description="Average delay in minutes for that day. Null until Phase 05."
+        description="Average delay in minutes for that day. Always null in v1; not computed."
     )
 
 
 class SiteSla(BaseModel):
     """Response for GET /v1/sites/{icao}/sla.
 
-    All SLA metric fields return null/0 in Phase 02 — the SLA pipeline
-    lands in Phase 05. The endpoint shape is locked now so the dashboard
-    can render the scorecard with placeholders.
+    The inbound and outbound counts are always 0 and the on-time and
+    delay fields always null in v1: nothing computes them. `weather_impact`
+    and `flight_category` come from the site's current weather. The shape
+    stays so the dashboard renders the scorecard with a no-data fallback.
     """
 
     icao: str = Field(description="4-char ICAO identifier.")
     period: SlaPeriod = Field(description="Aggregation window (echoed from the query param).")
-    inbound_count: int = Field(description="Inbound arrivals in `period`. Always 0 until Phase 05.")
+    inbound_count: int = Field(
+        description="Inbound arrivals in `period`. Always 0 in v1; not computed."
+    )
     outbound_count: int = Field(
-        description="Outbound departures in `period`. Always 0 until Phase 05."
+        description="Outbound departures in `period`. Always 0 in v1; not computed."
     )
     on_time_arrival_pct: float | None = Field(
-        description="Arrival on-time percentage (0-100). Null until Phase 05."
+        description="Arrival on-time percentage (0-100). Always null in v1; not computed."
     )
     on_time_departure_pct: float | None = Field(
-        description="Departure on-time percentage (0-100). Null until Phase 05."
+        description="Departure on-time percentage (0-100). Always null in v1; not computed."
     )
     avg_arrival_delay_min: float | None = Field(
-        description="Average arrival delay in minutes. Null until Phase 05."
+        description="Average arrival delay in minutes. Always null in v1; not computed."
     )
     avg_departure_delay_min: float | None = Field(
-        description="Average departure delay in minutes. Null until Phase 05."
+        description="Average departure delay in minutes. Always null in v1; not computed."
     )
     weather_impact: WeatherImpact = Field(
         description=(
@@ -149,26 +152,29 @@ class SiteSla(BaseModel):
 class FlightSummary(BaseModel):
     """One row of GET /v1/sites/{icao}/{inbound,outbound}.
 
-    `origin_icao`, `destination_icao`, `eta_minutes`, and `status` (other
-    than 'unknown') depend on the flight-plan asset deferred from Phase
-    01. They surface here as documented nulls / 'unknown' until that
-    lands.
+    `eta_minutes` is always null and `status` always 'unknown' in v1.
+    `origin_icao` and `destination_icao` come from app.current_positions,
+    which the OpenSky ingest leaves null (flight_plan_enrichment writes
+    app.flight_plans, which this endpoint does not read).
     """
 
     icao24: str = Field(description="Lowercase 24-bit ICAO transponder address.")
     callsign: str | None = Field(description="Mode S callsign.")
     origin_icao: str | None = Field(
-        description="Departure airport ICAO. Null in v1 (no flight-plan asset)."
+        description=(
+            "Departure airport ICAO from app.current_positions; always null in v1 "
+            "(the OpenSky ingest leaves it null)."
+        )
     )
     destination_icao: str | None = Field(
-        description="Arrival airport ICAO. Null in v1 (no flight-plan asset)."
+        description=(
+            "Arrival airport ICAO from app.current_positions; always null in v1 "
+            "(the OpenSky ingest leaves it null)."
+        )
     )
     eta_minutes: int | None = Field(description="Estimated minutes to destination. Null in v1.")
     status: FlightStatus = Field(
-        description=(
-            "Flight lifecycle status. Always 'unknown' in v1 until the "
-            "case-detector pipeline lands."
-        )
+        description="Flight lifecycle status. Always 'unknown' in v1: nothing computes it."
     )
     aircraft_type: str | None = Field(description="ICAO type code (e.g. 'B738') from the registry.")
 

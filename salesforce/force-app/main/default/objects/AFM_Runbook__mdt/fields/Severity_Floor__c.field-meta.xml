@@ -6,5 +6,5 @@
     <length>20</length>
     <required>false</required>
     <fieldManageability>DeveloperControlled</fieldManageability>
-    <description>Minimum severity (low|medium|high|critical) from the runbook frontmatter. Triage uses this as the floor when composing the severity justification.</description>
+    <description>Minimum severity (low|medium|high|critical) from the runbook frontmatter. AFM_CaseTriageService selects it with the runbook record but does not apply it in v1.</description>
 </CustomField>
